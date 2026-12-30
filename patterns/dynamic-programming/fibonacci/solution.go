@@ -20,9 +20,10 @@ of its subproblems.
 
 func main() {
 	fmt.Println(fib(10))
-	fmt.Println(fibMemo(100))
-	fmt.Println(fibTabulation(100))
-	fmt.Println(fibSpaceOpt(100))
+	fmt.Println(fibMemo(20))
+	fmt.Println(fibTabulation(20))
+	fmt.Println(fibSpaceOpt(20))
+	fmt.Println(fibFast(20))
 }
 
 // Time complexity: O(2^N)
@@ -33,11 +34,61 @@ func fib(n int) int {
 	return fib(n-1) + fib(n-2)
 }
 
+// fibFast computes the nth Fibonacci number in O(log n) time.
+// The result overflows when it exceeds the range of int.
+// func fibFast(n int) int {
+// 	if n <= 1 {
+// 		return n
+// 	}
+
+// 	a, b := fibFastPair(n / 2)
+// 	even := a * (2*b - a)
+// 	if n%2 == 0 {
+// 		return even
+// 	}
+// 	return a*a + b*b
+// }
+
+// fibFast is a simplified version of the Copilot-generated code above:
+// fibFastPair already returns fib(n) as its first value.
+func fibFast(n int) int {
+	f, _ := fibFastPair(n)
+	return f
+}
+
+/*
+Optimization: fast doubling
+
+Instead of stepping one by one, compute fib(n) directly from fib(n/2),
+using the identities:
+
+- fib(2k) = fib(k) × (2·fib(k+1) − fib(k))
+- fib(2k+1) = fib(k)² + fib(k+1)²
+
+These come from squaring the Fibonacci matrix. The pattern: halve the
+problem each time, like binary search, giving O(log n) multiplications.
+The helper returns a pair (fib(n), fib(n+1)) because both formulas need
+fib(k) and fib(k+1) together.
+*/
+func fibFastPair(n int) (int, int) {
+	if n == 0 {
+		return 0, 1
+	}
+
+	a, b := fibFastPair(n / 2)
+	even := a * (2*b - a)
+	odd := a*a + b*b
+	if n%2 == 0 {
+		return even, odd
+	}
+	return odd, even + odd
+}
+
 /*
 The fib() method takes O(2^N) time complexity. It is not a practical approach.
 To improve the algorithm, the results of subproblems can be stored for later use.
 There are two ways to store the values:
-1. Memorization(Top Down)
+1. Memoization(Top Down)
 2. Tabulation(Bottom Up)
 */
 
@@ -86,11 +137,9 @@ func fibSpaceOpt(n int) int {
 		return n
 	}
 
-	fib1, fib2 := 1, 0
+	prev, curr := 0, 1
 	for i := 2; i <= n; i++ {
-		//f := fib1 + fib2
-		fib1, fib2 = fib1+fib2, fib1
+		prev, curr = curr, prev+curr
 	}
-
-	return fib1
+	return curr
 }
